@@ -30,7 +30,14 @@ export default function TwoFactorPage() {
 
     const { data: session } = await authClient.getSession();
     setLoading(false);
-    router.push(session?.user.role === 'buyer' ? '/buyer-dashboard' : '/farmer-dashboard');
+    const role = session?.user.role;
+    router.push(
+      role === 'admin'
+        ? '/admin-dashboard'
+        : role === 'buyer'
+        ? '/buyer-dashboard'
+        : '/farmer-dashboard'
+    );
   };
 
   return (

@@ -62,7 +62,7 @@ const farmerTestimonials = [
 
 export default function LoginPage() {
   const router = useRouter();
-  const [role, setRole] = useState<'farmer' | 'buyer'>('farmer');
+  const [role, setRole] = useState<'farmer' | 'buyer' | 'admin'>('farmer');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -112,10 +112,20 @@ export default function LoginPage() {
     // Accounts with 2FA on are redirected to /two-factor automatically
     if (!data || 'twoFactorRedirect' in data) return;
 
-    router.push(data.user.role === 'buyer' ? '/buyer-dashboard' : '/farmer-dashboard');
+    const userRole = data.user.role;
+    router.push(
+      userRole === 'admin'
+        ? '/admin-dashboard'
+        : userRole === 'buyer'
+        ? '/buyer-dashboard'
+        : '/farmer-dashboard'
+    );
   };
 
   const activeReview = farmerTestimonials[currentSlide];
+
+  const emailLabel = role === 'farmer' ? 'Email Address' : role === 'buyer' ? 'Company Procurement Email' : 'Admin Email Address';
+  const emailPlaceholder = role === 'farmer' ? 'farmer@gmail.com' : role === 'buyer' ? 'procurement@resort.com' : 'admin@agri-connect.com';
 
   return (
     <div className="relative min-h-screen w-full flex flex-col justify-between overflow-hidden font-sans text-gray-900">
@@ -263,11 +273,11 @@ export default function LoginPage() {
             </div>
 
             {/* USER ROLE SELECTOR */}
-            <div className="grid grid-cols-2 gap-3 bg-gray-100 p-2 rounded-2xl border border-gray-200">
+            <div className="grid grid-cols-3 gap-2 bg-gray-100 p-2 rounded-2xl border border-gray-200">
               <button
                 type="button"
                 onClick={() => setRole('farmer')}
-                className={`py-3 text-sm sm:text-base font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                className={`py-3 text-xs sm:text-sm font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   role === 'farmer'
                     ? 'bg-emerald-800 text-white shadow-md'
                     : 'text-gray-600 hover:text-emerald-950'
@@ -278,13 +288,24 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setRole('buyer')}
-                className={`py-3 text-sm sm:text-base font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                className={`py-3 text-xs sm:text-sm font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   role === 'buyer'
-                    ? 'bg-emerald-800 text-white shadow-md'
-                    : 'text-gray-600 hover:text-emerald-950'
+                    ? 'bg-[#FED100] text-black shadow-md'
+                    : 'text-gray-600 hover:text-yellow-700'
                 }`}
               >
                 Commercial Buyer
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole('admin')}
+                className={`py-3 text-xs sm:text-sm font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                  role === 'admin'
+                    ? 'bg-emerald-900 text-[#FED100] shadow-md'
+                    : 'text-gray-600 hover:text-emerald-950'
+                }`}
+              >
+                Admin Portal
               </button>
             </div>
 
@@ -293,12 +314,12 @@ export default function LoginPage() {
               
               <div className="space-y-2">
                 <label className="text-sm font-black text-gray-800 block">
-                  {role === 'farmer' ? 'Email Address' : 'Company Procurement Email'}
+                  {emailLabel}
                 </label>
                 <input
                   type="email"
                   required
-                  placeholder={role === 'farmer' ? 'farmer@gmail.com' : 'procurement@resort.com'}
+                  placeholder={emailPlaceholder}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full px-5 py-4 bg-gray-50 border border-gray-300 rounded-2xl text-sm sm:text-base font-semibold text-gray-900 focus:outline-none focus:border-emerald-700 focus:bg-white transition-all shadow-inner"
@@ -397,10 +418,16 @@ export default function LoginPage() {
 
             {/* FOOTER REGISTRATION LINK */}
             <div className="text-center border-t border-gray-100 pt-5 text-sm font-semibold text-gray-600">
-              Don't have an account yet?{' '}
-              <Link href="/signup" className="font-extrabold text-emerald-800 hover:underline">
-                Register your {role === 'farmer' ? 'Farm' : 'Business'}
-              </Link>
+              {role === 'admin' ? (
+                'Admin accounts are assigned by the platform team.'
+              ) : (
+                <>
+                  Don't have an account yet?{' '}
+                  <Link href="/signup" className="font-extrabold text-emerald-800 hover:underline">
+                    Register your {role === 'farmer' ? 'Farm' : 'Business'}
+                  </Link>
+                </>
+              )}
             </div>
 
           </div>
