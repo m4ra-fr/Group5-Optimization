@@ -10,8 +10,13 @@ export default function SecurityPage() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
+  const role = session?.user.role;
   const dashboardHref =
-    session?.user.role === 'buyer' ? '/buyer-dashboard' : '/farmer-dashboard';
+    role === 'admin'
+      ? '/admin-dashboard'
+      : role === 'buyer'
+      ? '/buyer-dashboard'
+      : '/farmer-dashboard';
 
   const [step, setStep] = useState<'start' | 'scan' | 'done'>('start');
   const [password, setPassword] = useState('');
@@ -85,7 +90,7 @@ export default function SecurityPage() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => { window.location.href = dashboardHref; }}
+                  onClick={() => router.push(dashboardHref)}
                   className={buttonClass}
                 >
                   Continue to dashboard →
@@ -147,7 +152,7 @@ export default function SecurityPage() {
 
                 <button
                   type="button"
-                  onClick={() => { window.location.href = dashboardHref; }}
+                  onClick={() => router.push(dashboardHref)}
                   className={buttonClass}
                 >
                   I've saved my codes, continue to dashboard →

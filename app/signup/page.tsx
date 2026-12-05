@@ -8,7 +8,7 @@ import "./signup.css"; // Import the CSS file for styling
 
 export default function SignupPage() {
   const router = useRouter();
-  const [role, setRole] = useState<'farmer' | 'buyer'>('farmer');
+  const [role, setRole] = useState<'farmer' | 'buyer' | 'admin'>('farmer');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
