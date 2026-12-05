@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { useOrders } from '@/lib/orders';
+import ParishMap from '@/lib/ParishMap';
 
 // Dark mode shows this logo tinted #FED100 (CSS mask, needs a transparent background).
 // Light mode shows LOGO_LIGHT as-is; point it at your full-colour logo if logo.png is the white one.
@@ -60,6 +61,10 @@ const money = (amount: number) => `JMD $${amount.toLocaleString('en-JM')}`;
 const toISODate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+// Map uses "Saint Ann"; dropdown/listings use "St. Ann". Match on a normalised key.
+const parishKey = (s: string) =>
+  s.toLowerCase().replace(/\bst\.?\s/g, 'saint ').replace(/[^a-z]/g, '');
+
 export default function ListingsPage() {
   const router = useRouter();
   const { addOrder } = useOrders();
@@ -88,6 +93,13 @@ export default function ListingsPage() {
     l.crop.toLowerCase().includes(searchCrop.toLowerCase()) &&
     (selectedParish === 'All 14 Parishes' || l.parish === selectedParish)
   ), [searchCrop, selectedParish]);
+
+  const handleMapSelect = (mapName: string) => {
+    const match = PARISHES.find(p => parishKey(p) === parishKey(mapName));
+    if (!match) return;
+    // Click the active parish again to clear the filter
+    setSelectedParish(prev => (prev === match ? 'All 14 Parishes' : match));
+  };
 
   const handlePlaceOrder = (order: OrderRequest) => {
     const listing = LISTINGS.find((l) => l.id === order.listingId);
@@ -155,6 +167,14 @@ export default function ListingsPage() {
         <section className="ls-card ls-filters">
           <h1>Live Farmer Produce Feed <span className="ls-ac">({filtered.length})</span></h1>
           <p>Choose a quantity and place an order using card escrow, cash on delivery or LynkBiz.</p>
+          <div className="ls-map-wrap">
+            <ParishMap selected={selectedParish} onSelect={handleMapSelect} />
+            <p className="ls-map-hint">
+              {selectedParish === 'All 14 Parishes'
+                ? 'Tap a parish on the map to filter'
+                : `Showing ${selectedParish} · tap it again to clear`}
+            </p>
+          </div>
           <div className="ls-filter-grid">
             <input value={searchCrop} onChange={e => setSearchCrop(e.target.value)} placeholder="Search by crop name…" aria-label="Search by crop name" className="ls-field" />
             <div className="ls-select-wrap">
@@ -242,7 +262,7 @@ export default function ListingsPage() {
         .ls-filters { padding:30px; overflow:visible; }
         .ls-filters h1 { margin:0; font-size:34px; font-weight:800; letter-spacing:-.02em; }
         .ls-filters p { margin:8px 0 22px; color:var(--mu); font-size:16px; }
-        .ls-filter-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
+        .ls-filter-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:end; }
         .ls-field { width:100%; box-sizing:border-box; border:1px solid var(--bd); border-radius:14px; background:var(--field); color:var(--tx); padding:13px 16px; font-size:15px; font-family:inherit; outline:none; }
         .ls-field::placeholder { color:var(--mu); }
         .ls-field:focus { border-color:#FED100; box-shadow:0 0 0 2px rgba(254,209,0,.25); }
@@ -252,6 +272,11 @@ export default function ListingsPage() {
         /* Custom arrow, inset from the edge instead of the native one hugging the margin */
         .ls-chevron { position:absolute; right:20px; top:50%; margin-top:-9px; pointer-events:none; color:var(--tx); }
         .ls-empty { padding:48px; text-align:center; color:var(--mu); }
+
+        /* Parish map above the dropdown */
+        .ls-map-wrap { margin-bottom:16px; padding:28px 28px 16px; border-radius:18px; background:var(--well); border:1px solid var(--bd); }
+        .ls-map-wrap svg { display:block; width:100%; height:auto; max-height:520px; margin:0 auto; }
+        .ls-filters .ls-map-hint { margin:8px 0 0; text-align:center; font-size:12px; font-weight:600; color:var(--mu); }
 
         .ls-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px; }
         .ls-listing { display:flex; flex-direction:column; }
@@ -299,7 +324,7 @@ export default function ListingsPage() {
         .ls-error { font-size:13px; font-weight:600; color:#f87171; }
         .ls-light .ls-error { color:#b91c1c; }
         .ls-place { width:100%; padding:16px; font-size:16px; box-shadow:0 8px 28px rgba(254,209,0,.3); }
-        @media (max-width:640px) { .ls-header { padding:16px 20px; } .ls-logo { height:40px; } .ls-role { padding:10px 14px; } .ls-main { padding:8px 16px 40px; } }
+        @media (max-width:640px) { .ls-map-wrap { padding:14px 12px 10px; } .ls-header { padding:16px 20px; } .ls-logo { height:40px; } .ls-role { padding:10px 14px; } .ls-main { padding:8px 16px 40px; } }
       `}</style>
     </div>
   );
