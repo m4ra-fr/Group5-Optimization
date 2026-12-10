@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { formatDate, useOrders } from '@/lib/orders';
+import SettingsMenu from '@/lib/theme/SettingsMenu';
+import { useTheme } from '@/lib/theme/ThemeProvider';
 
 // Dark mode shows this logo tinted #FED100 
 // Light mode shows LOGO_LIGHT as-is. If /images/logo.png is the all-white version,
@@ -21,12 +22,11 @@ const pillClass = (status: string) =>
     : ['PREPARING', 'OUT FOR DELIVERY'].includes(status) ? 'pill pill-gold' : 'pill pill-gray';
 
 export default function BuyerDashboardPage() {
-  const router = useRouter();
   const { data: session } = authClient.useSession();
   const buyerName = session?.user?.name ?? 'Buyer';
 
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [menuOpen, setMenuOpen] = useState(false);
+  // Theme is shared across every page (see components/theme)
+  const { theme } = useTheme();
   const [today, setToday] = useState('');
 
   // Orders come from the shared store, so farmer approvals and delivery updates show up here.
@@ -38,20 +38,6 @@ export default function BuyerDashboardPage() {
   useEffect(() => {
     setToday(new Date().toLocaleDateString('en-JM', { weekday: 'long', day: 'numeric', month: 'long' }));
   }, []);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('agri-theme');
-    if (saved === 'light' || saved === 'dark') setTheme(saved);
-  }, []);
-  const chooseTheme = (t: 'dark' | 'light') => {
-    setTheme(t);
-    localStorage.setItem('agri-theme', t);
-  };
-
-  const handleSignOut = async () => {
-    await authClient.signOut();
-    router.push('/login');
-  };
 
   const pendingOrders = myOrders.filter(order => order.status !== 'RECEIVED' && order.status !== 'DECLINED');
   const pendingValue = pendingOrders.reduce((sum, order) => sum + order.total, 0);
@@ -72,28 +58,7 @@ export default function BuyerDashboardPage() {
           <b className="buyer-header-title">Commercial Buyer Portal</b>
         </div>
         <div className="buyer-header-actions">
-          <button type="button" className="buyer-settings" aria-label="Settings" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-          </button>
-          {menuOpen && <>
-            <button type="button" className="buyer-scrim" aria-hidden="true" tabIndex={-1} onClick={() => setMenuOpen(false)} />
-            <div className="buyer-menu">
-              <div className="buyer-menu-label">Theme</div>
-              <div className="buyer-theme-options">
-                {(['light', 'dark'] as const).map(t => (
-                  <button key={t} type="button" className={`buyer-theme-btn ${theme === t ? 'is-active' : ''}`} aria-pressed={theme === t} onClick={() => chooseTheme(t)}>
-                    {t === 'light' ? 'Light' : 'Dark'}
-                  </button>
-                ))}
-              </div>
-              <div className="buyer-menu-divider" />
-              <Link href="/security" className="buyer-menuitem" onClick={() => setMenuOpen(false)}>Security</Link>
-              <button type="button" className="buyer-menuitem" onClick={handleSignOut}>Sign out</button>
-            </div>
-          </>}
+          <SettingsMenu />
         </div>
       </header>
 
@@ -269,18 +234,6 @@ export default function BuyerDashboardPage() {
         .buyer-root:not(.buyer-light) .buyer-logo-wrap::after { content: ''; position: absolute; inset: 0; background: #FED100; -webkit-mask: url(${LOGO_DARK}) center / contain no-repeat; mask: url(${LOGO_DARK}) center / contain no-repeat; }
         .buyer-header-divider { width: 1px; height: 32px; background: var(--bd); }
         .buyer-header-title { font-size: 20px; }
-        .buyer-settings { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--bd); border-radius: 14px; background: var(--panel); color: var(--tx); cursor: pointer; }
-        .buyer-settings:hover { background: var(--hover); }
-        .buyer-scrim { position: fixed; inset: 0; background: transparent; border: 0; cursor: default; }
-        .buyer-menu { position: absolute; z-index: 1; top: 60px; right: 0; width: 280px; padding: 12px; border-radius: 20px; background: var(--menu); color: var(--tx); border: 1px solid var(--bd); box-shadow: 0 18px 40px rgba(0,0,0,.3); }
-        .buyer-menu-label { padding: 8px 12px 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); }
-        .buyer-theme-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 4px 12px; }
-        .buyer-theme-btn { min-height: 42px; border: 1px solid var(--bd); border-radius: 12px; background: var(--well); color: var(--tx); font-weight: 700; cursor: pointer; }
-        .buyer-theme-btn.is-active { background: #FED100; color: #1a1500; border-color: #FED100; }
-        .buyer-menu-divider { height: 1px; background: var(--bd); margin: 2px 4px 6px; }
-        .buyer-menuitem { display: block; width: 100%; text-align: left; font-size: 15px; font-weight: 600; min-height: 46px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--tx); cursor: pointer; text-decoration: none; line-height: 46px; }
-        .buyer-menuitem-row { display: flex; align-items: center; justify-content: space-between; }
-        .buyer-menuitem:hover { background: var(--hover); }
         @media (max-width: 640px) { .buyer-header { padding: 14px 20px; } .buyer-header-title { font-size: 15px; } .buyer-logo { height: 38px; } }
       `}</style>
     </div>

@@ -17,3 +17,4 @@
 
 /* Small badge on the sensor card to reopen a dismissed alert */
 .fd-alert-badge{min-height:36px;padding:0 14px;font-size:12px;color:var(--wn);border-color:rgba(200,140,0,.55);background:rgba(240,185,30,.14)}
+

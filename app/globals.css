@@ -190,3 +190,58 @@ body {
   color: #ffffff !important;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
 }
+
+/* ================================= */
+/* SETTINGS MENU (shared component)  */
+/* Edit these tokens to restyle the menu on every page */
+/* ================================= */
+
+.sm-dark {
+  --sm-menu: #15251c; --sm-btn: #1b271d; --sm-bd: rgba(255,255,255,.13);
+  --sm-tx: #f5f5e9; --sm-mu: #b9c5a5; --sm-hover: rgba(255,255,255,.06);
+  --sm-well: rgba(0,0,0,.25); --sm-ac: #FED100; --sm-ac-tx: #1a1500; --sm-ok: #8fe3aa;
+  --sm-shadow: 0 18px 40px rgba(0,0,0,.4);
+}
+.sm-light {
+  --sm-menu: #ffffff; --sm-btn: #ffffff; --sm-bd: rgba(23,33,15,.16);
+  --sm-tx: #17210f; --sm-mu: #566244; --sm-hover: rgba(23,33,15,.05);
+  --sm-well: rgba(23,33,15,.05); --sm-ac: #FED100; --sm-ac-tx: #1a1500; --sm-ok: #166534;
+  --sm-shadow: 0 18px 40px rgba(23,33,15,.18);
+}
+
+.sm-root { position: relative; display: inline-flex; }
+.sm-btn {
+  width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--sm-bd); border-radius: 14px;
+  background: var(--sm-btn); color: var(--sm-tx); cursor: pointer;
+}
+.sm-btn:hover { background: var(--sm-hover); }
+.sm-btn:focus-visible { outline: 2px solid var(--sm-ac); outline-offset: 2px; }
+
+.sm-menu {
+  position: fixed; z-index: 2000; width: 300px; padding: 16px;
+  border-radius: 22px; background: var(--sm-menu); color: var(--sm-tx);
+  border: 1px solid var(--sm-bd); box-shadow: var(--sm-shadow);
+  font-family: inherit;
+}
+.sm-label {
+  padding: 4px 6px 12px; font-size: 12px; font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--sm-mu);
+}
+.sm-theme-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 14px; }
+.sm-theme-btn {
+  min-height: 52px; border-radius: 14px; border: 1px solid var(--sm-bd);
+  background: var(--sm-well); color: var(--sm-tx);
+  font-size: 17px; font-weight: 800; cursor: pointer; font-family: inherit;
+}
+.sm-theme-btn.is-on { background: var(--sm-ac); color: var(--sm-ac-tx); border-color: var(--sm-ac); }
+.sm-divider { height: 1px; background: var(--sm-bd); margin: 0 0 6px; }
+.sm-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 48px; padding: 0 8px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--sm-tx); font-size: 17px; font-weight: 700;
+  text-align: left; text-decoration: none; cursor: pointer; font-family: inherit;
+}
+.sm-item:hover { background: var(--sm-hover); }
+.sm-tfa { font-size: 12px; font-weight: 700; color: var(--sm-mu); }
+.sm-tfa.is-on { color: var(--sm-ok); }
