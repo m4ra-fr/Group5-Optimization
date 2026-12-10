@@ -1,16 +1,16 @@
 "use client";
 // app/admin-dashboard/page.tsx  (front-end only, sample data)
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client"; // adjust to your export name/path
+import SettingsMenu from "@/lib/theme/SettingsMenu";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import s from "./admin.module.css";
 
 const ADMIN_ID = "230912"; // simple mockup ID; swap for a real value later
 
-// Dark is the fixed look for now. The switch in Settings is kept for mockup
-// purposes only: set SHOW_THEME_SWITCH to false to remove it later.
-const DEFAULT_DARK = true;
+// The Light/Dark switch in Settings is kept for mockup purposes only:
+// set SHOW_THEME_SWITCH to false to remove it later.
 const SHOW_THEME_SWITCH = true;
 
 type Status = "ok" | "wait";
@@ -50,7 +50,6 @@ const SUGGESTIONS = ["How many applications are pending?", "Who uses Lynk Wallet
 export default function AdminDashboard() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
-  const twoFactor = Boolean((session?.user as { twoFactorEnabled?: boolean } | undefined)?.twoFactorEnabled);
 
   // Admin-only: signed-out users go to /login, other roles go to their own dashboard.
   useEffect(() => {
@@ -60,8 +59,9 @@ export default function AdminDashboard() {
     else if (r !== "admin") router.replace(r === "buyer" ? "/buyer-dashboard" : "/farmer-dashboard");
   }, [isPending, session, router]);
 
-  const [dark, setDark] = useState(DEFAULT_DARK);
-  const [menu, setMenu] = useState(false);
+  // Theme is shared across every page (see components/theme)
+  const { theme } = useTheme();
+  const dark = theme === "dark";
   const [chat, setChat] = useState(false);
   const [tab, setTab] = useState<"overview" | "approvals">("overview");
   const [ovSub, setOvSub] = useState<"farmers" | "buyers">("farmers");
@@ -78,11 +78,6 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (msgBox.current) msgBox.current.scrollTop = msgBox.current.scrollHeight;
   }, [msgs, chat]);
-
-  const handleSignOut = async () => {
-    await authClient.signOut();
-    router.push("/login");
-  };
 
   const count = (arr: { status: Status }[], st: Status) => arr.filter((x) => x.status === st).length;
   const pending = count(farmers, "wait") + count(buyers, "wait");
@@ -152,36 +147,9 @@ export default function AdminDashboard() {
             </div>
             <div className={s.right}>
               <div className={s.adminPill}>Admin: {ADMIN_ID}</div>
-              <button className={s.cog} aria-label="Settings" aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
-              </button>
+              <SettingsMenu showTheme={SHOW_THEME_SWITCH} />
             </div>
           </header>
-          {menu && (
-            <>
-              <button className={s.scrim} aria-hidden="true" tabIndex={-1} onClick={() => setMenu(false)} />
-              <div className={s.menu}>
-                {SHOW_THEME_SWITCH && (
-                  <>
-                    <div className={s.menuLabel}>Theme</div>
-                    <div className={s.themeRow}>
-                      {(["light", "dark"] as const).map((t) => (
-                        <button key={t} className={`${s.themeBtn} ${(dark ? "dark" : "light") === t ? s.themeOn : ""}`} aria-pressed={(dark ? "dark" : "light") === t} onClick={() => setDark(t === "dark")}>
-                          {t === "light" ? "Light" : "Dark"}
-                        </button>
-                      ))}
-                    </div>
-                    <div className={s.menuDivider} />
-                  </>
-                )}
-                <Link href="/security" className={s.menuItem} onClick={() => setMenu(false)}>
-                  <span>Security</span>
-                  <span className={twoFactor ? s.tfaOn : s.tfaOff}>{twoFactor ? "2FA on" : "2FA off"}</span>
-                </Link>
-                <button className={s.menuItem} onClick={handleSignOut}>Sign out</button>
-              </div>
-            </>
-          )}
         </div>
 
         <div className={s.stats}>

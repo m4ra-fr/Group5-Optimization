@@ -4,13 +4,14 @@ import './dashboard.css';
 import './fd-extras.css';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { useDashboard } from './useDashboard';
 import { GATEWAYS, METRIC_LABELS, TREND_TIMES } from './data';
 import { useOrders } from '@/lib/orders';
 import OrdersTab from './OrdersTab';
 import FieldAlertDialog, { MOISTURE_LOW, TEMP_HIGH } from './FieldAlertDialog';
+import SettingsMenu from '@/lib/theme/SettingsMenu';
+import { useTheme } from '@/lib/theme/ThemeProvider';
 
 type Grade = 'A' | 'B' | 'C';
 
@@ -45,7 +46,6 @@ function Table({ cols, children }: { cols: string[]; children: React.ReactNode }
 }
 
 export default function FarmerDashboardPage() {
-  const router = useRouter();
   const d = useDashboard();
   const { data: session } = authClient.useSession();
   const name = session?.user?.name ?? 'Farmer';
@@ -53,10 +53,8 @@ export default function FarmerDashboardPage() {
   const { about, pending } = d;
   const pendingLog = pending?.kind === 'log' ? d.rows.find((r) => r.id === pending.id) : null;
 
-  const handleSignOut = async () => {
-    await authClient.signOut();
-    router.push('/login');
-  };
+  // Theme is shared across every page (see components/theme)
+  const { theme } = useTheme();
 
   const [activeTab, setActiveTab] = useState<'harvest' | 'loss' | 'marketplace' | 'orders'>('harvest');
 
@@ -117,7 +115,7 @@ export default function FarmerDashboardPage() {
   };
 
   return (
-    <div className="fd" data-theme={d.theme}>
+    <div className="fd" data-theme={theme}>
       {/* HEADER */}
       <header className="fd-header">
         <div className="fd-flex">
@@ -125,29 +123,9 @@ export default function FarmerDashboardPage() {
           <span style={{ width: 1, height: 28, background: 'var(--bbd)' }} />
           <b style={{ fontSize: 18 }}>Farmer Field Control</b>
         </div>
-        <div className="fd-flex" style={{ position: 'relative' }}>
+        <div className="fd-flex">
           <span className="fd-chip fd-ac" style={{ background: 'var(--abg)', fontSize: 14 }}>RADA Farmer ID: #84920</span>
-          <button type="button" className="fd-btn fd-icon" aria-label="Settings" aria-haspopup="true" aria-expanded={d.menuOpen} onClick={() => d.setMenuOpen(!d.menuOpen)}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-          </button>
-          {d.menuOpen && (
-            <div className="fd-menu">
-              <div className="fd-lbl" style={{ padding: '8px 14px 6px' }}>Theme</div>
-              <div className="fd-grid2" style={{ gridTemplateColumns: '1fr 1fr', gap: 6, padding: '0 6px 10px' }}>
-                {(['light', 'dark'] as const).map((t) => (
-                  <button key={t} type="button" className={'fd-btn' + (d.theme === t ? ' fd-lime' : '')} aria-pressed={d.theme === t} onClick={() => d.setTheme(t)}>
-                    {t === 'light' ? 'Light' : 'Dark'}
-                  </button>
-                ))}
-              </div>
-              <div style={{ height: 1, background: 'var(--bd)', margin: '2px 6px 6px' }} />
-              <Link href="/security" className="fd-menuitem">Security</Link>
-              <button type="button" className="fd-menuitem" onClick={handleSignOut}>Sign out</button>
-            </div>
-          )}
+          <SettingsMenu />
         </div>
       </header>
 

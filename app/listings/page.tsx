@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { useOrders } from '@/lib/orders';
 import ParishMap from '@/lib/ParishMap';
+import SettingsMenu from '@/lib/theme/SettingsMenu';
+import { useTheme } from '@/lib/theme/ThemeProvider';
 
 // Dark mode shows this logo tinted #FED100 (CSS mask, needs a transparent background).
 // Light mode shows LOGO_LIGHT as-is; point it at your full-colour logo if logo.png is the white one.
@@ -73,21 +75,11 @@ export default function ListingsPage() {
   const isBuyer = role === 'buyer';
   const dashboardHref = (role && DASHBOARD_BY_ROLE[role]) || '/';
 
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [menuOpen, setMenuOpen] = useState(false);
+  // Theme is shared across every page (see components/theme)
+  const { theme } = useTheme();
   const [searchCrop, setSearchCrop] = useState('');
   const [selectedParish, setSelectedParish] = useState('All 14 Parishes');
   const [selected, setSelected] = useState<Listing | null>(null);
-
-  // Share the theme choice with the dashboard.
-  useEffect(() => {
-    const saved = localStorage.getItem('agri-theme');
-    if (saved === 'light' || saved === 'dark') setTheme(saved);
-  }, []);
-  const chooseTheme = (t: 'dark' | 'light') => {
-    setTheme(t);
-    localStorage.setItem('agri-theme', t);
-  };
 
   const filtered = useMemo(() => LISTINGS.filter(l =>
     l.crop.toLowerCase().includes(searchCrop.toLowerCase()) &&
@@ -129,30 +121,12 @@ export default function ListingsPage() {
           <img src={theme === 'light' ? LOGO_LIGHT : LOGO_DARK} alt="Agri-Connect JA Logo" className="ls-logo" />
         </Link>
         <div className="ls-header-actions">
-          <button type="button" className="ls-cog" aria-label="Settings" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-          </button>
+          <SettingsMenu />
           {role && (
             <span className={`ls-role ${isBuyer ? 'is-buyer' : 'is-farmer'}`}>
               <span className="ls-role-dot" />{isBuyer ? 'BUYER ACCESS' : 'FARMER ACCESS'}
             </span>
           )}
-          {menuOpen && <>
-            <button type="button" className="ls-scrim" aria-hidden="true" tabIndex={-1} onClick={() => setMenuOpen(false)} />
-            <div className="ls-menu">
-              <div className="ls-menu-label">Theme</div>
-              <div className="ls-theme-options">
-                {(['light', 'dark'] as const).map(t => (
-                  <button key={t} type="button" className={`ls-opt ${theme === t ? 'is-on' : ''}`} aria-pressed={theme === t} onClick={() => chooseTheme(t)}>
-                    {t === 'light' ? 'Light' : 'Dark'}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>}
         </div>
       </header>
 
@@ -239,22 +213,17 @@ export default function ListingsPage() {
         }
         .ls-mu { color: var(--mu); } .ls-tx { color: var(--tx); } .ls-ac { color: var(--ac); }
 
-        /* Header: transparent, logo left, cog + role pill right */
+        /* Header: transparent, logo left, settings menu + role pill right */
         .ls-header { display:flex; align-items:center; justify-content:space-between; padding:22px 56px; background:transparent; }
         .ls-logo-wrap { position:relative; display:inline-block; line-height:0; }
         .ls-logo { height:50px; width:auto; display:block; }
         .ls-root:not(.ls-light) .ls-logo { opacity:0; }
         .ls-root:not(.ls-light) .ls-logo-wrap::after { content:''; position:absolute; inset:0; background:#FED100; -webkit-mask:url(${LOGO_DARK}) center / contain no-repeat; mask:url(${LOGO_DARK}) center / contain no-repeat; }
         .ls-header-actions { position:relative; display:flex; align-items:center; gap:12px; }
-        .ls-cog { width:52px; height:52px; display:flex; align-items:center; justify-content:center; border:1px solid var(--bd); border-radius:16px; background:var(--card); color:var(--tx); cursor:pointer; }
         .ls-role { display:inline-flex; align-items:center; gap:8px; padding:14px 20px; border-radius:999px; font-size:13px; font-weight:800; letter-spacing:.06em; }
         .ls-role.is-buyer { background:var(--buyer-bg); color:var(--buyer-tx); }
         .ls-role.is-farmer { background:var(--farmer-bg); color:var(--farmer-tx); }
         .ls-role-dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
-        .ls-scrim { position:fixed; inset:0; background:transparent; border:0; cursor:default; }
-        .ls-menu { position:absolute; z-index:1; top:64px; right:0; width:300px; padding:20px; border-radius:22px; background:var(--menu); border:1px solid var(--bd); box-shadow:0 20px 50px rgba(0,0,0,.3); }
-        .ls-menu-label { font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--mu); margin-bottom:10px; }
-        .ls-theme-options { display:flex; gap:10px; }
 
         .ls-main { width:100%; max-width:1280px; margin:0 auto; padding:8px 32px 56px; display:flex; flex-direction:column; gap:24px; box-sizing:border-box; }
         .ls-back { display:inline-flex; align-items:center; gap:8px; padding:10px 18px 10px 12px; border-radius:999px; border:1px solid var(--bd); background:var(--card); color:var(--tx); font-size:14px; font-weight:600; text-decoration:none; }
@@ -298,7 +267,6 @@ export default function ListingsPage() {
         .ls-gold:hover { filter:brightness(1.06); }
         .ls-opt { flex:1; padding:12px 6px; border-radius:12px; border:1px solid var(--bd); background:var(--well); color:var(--tx); font-size:13px; font-weight:700; cursor:pointer; }
         .ls-opt.is-on { background:var(--th); color:var(--thtx); border-color:#FED100; }
-        .ls-theme-options .ls-opt.is-on { background:#FED100; color:#1A1500; }
 
         /* Checkout modal */
         .ls-overlay { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.72); overflow-y:auto; padding:40px 16px; box-sizing:border-box; display:flex; justify-content:center; align-items:flex-start; }
